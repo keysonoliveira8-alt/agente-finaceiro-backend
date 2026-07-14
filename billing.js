@@ -43,8 +43,8 @@ router.post("/api/checkout", express.json(), async (req, res) => {
     customer: stripeCustomerId,
     payment_method_types: ["card"],
     line_items: [{ price: process.env.STRIPE_PRICE_ID_PREMIUM, quantity: 1 }],
-    success_url: `${process.env.APP_URL}/assinatura/sucesso`,
-    cancel_url: `${process.env.APP_URL}/assinatura`,
+    success_url: `${process.env.APP_URL}`,
+    cancel_url: `${process.env.APP_URL}`,
     metadata: { userId },
   });
 
