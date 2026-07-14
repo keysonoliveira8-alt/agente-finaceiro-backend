@@ -1,0 +1,21 @@
+{
+  "name": "agente-financeiro-whatsapp",
+  "version": "1.0.0",
+  "description": "Webhook que conecta o WhatsApp Business API a uma IA para registrar transações financeiras automaticamente.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "stripe": "^16.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
