@@ -41,7 +41,7 @@ router.post("/api/checkout", express.json(), async (req, res) => {
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer: stripeCustomerId,
-    payment_method_types: ["card", "boleto", "pix"],
+    payment_method_types: ["card"],
     line_items: [{ price: process.env.STRIPE_PRICE_ID_PREMIUM, quantity: 1 }],
     success_url: `${process.env.APP_URL}/assinatura/sucesso`,
     cancel_url: `${process.env.APP_URL}/assinatura`,
