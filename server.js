@@ -221,7 +221,13 @@ app.post("/api/assistente", async (req, res) => {
   try {
     const { userId, texto } = req.body;
     if (!userId || !texto) return res.status(400).json({ error: "userId e texto são obrigatórios" });
-
+// Garante que o usuário existe na tabela usuarios (primeiro acesso)
+    const { data: usuarioExistente } = await supabase.from("usuarios").select("id").eq("id", userId).single();
+    if (!usuarioExistente) {
+      const { data: authUser } = await supabase.auth.admin.getUserById(userId);
+      const email = authUser?.user?.email || null;
+      await supabase.from("usuarios").insert({ id: userId, email, plano: "gratuito" });
+    }
     const resultado = await interpretarMensagem(texto);
 
     if (resultado.tipo === "entrada" || resultado.tipo === "saida") {
