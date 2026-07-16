@@ -21,9 +21,20 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 // Chamado pelo botão "Assinar Premium" do app.
 router.post("/api/checkout", express.json(), async (req, res) => {
   const { userId } = req.body; // id do usuário logado no seu app
+  let { data: usuario } = await supabase.from("usuarios").select("*").eq("id", userId).single();
 
-  const { data: usuario } = await supabase.from("usuarios").select("*").eq("id", userId).single();
-  if (!usuario) return res.status(404).json({ error: "Usuário não encontrado" });
+  if (!usuario) {
+    // Usuário logou pela primeira vez: busca o e-mail no Supabase Auth e cria a linha
+    const { data: authUser } = await supabase.auth.admin.getUserById(userId);
+    const email = authUser?.user?.email || null;
+    const { data: novoUsuario, error: insertError } = await supabase
+      .from("usuarios")
+      .insert({ id: userId, email, plano: "gratuito" })
+      .select()
+      .single();
+    if (insertError) return res.status(500).json({ error: "Erro ao criar usuário" });
+    usuario = novoUsuario;
+  }
 
   // Garante que o usuário tem um customer no Stripe (reaproveita se já existir)
   let stripeCustomerId = usuario.stripe_customer_id;
