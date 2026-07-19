@@ -61,7 +61,25 @@ router.post("/api/checkout", express.json(), async (req, res) => {
 
   res.json({ url: session.url });
 });
+// ---------- 4. Garantir usuário na tabela usuarios (chamado no primeiro login) ----------
+router.post("/api/ensure-user", express.json(), async (req, res) => {
+  const { userId } = req.body;
+  let { data: usuario } = await supabase.from("usuarios").select("*").eq("id", userId).single();
 
+  if (!usuario) {
+    const { data: authUser } = await supabase.auth.admin.getUserById(userId);
+    const email = authUser?.user?.email || null;
+    const { data: novoUsuario, error: insertError } = await supabase
+      .from("usuarios")
+      .insert({ id: userId, email, plano: "gratuito" })
+      .select()
+      .single();
+    if (insertError) return res.status(500).json({ error: "Erro ao criar usuário" });
+    usuario = novoUsuario;
+  }
+
+  res.json({ ok: true, plano: usuario.plano });
+});
 // ---------- 2. Portal do cliente (cancelar / trocar cartão) ----------
 router.post("/api/portal", express.json(), async (req, res) => {
   const { userId } = req.body;
