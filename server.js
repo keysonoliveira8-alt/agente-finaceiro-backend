@@ -108,7 +108,7 @@ async function interpretarMensagem(texto) {
   const hoje = new Date().toISOString().slice(0, 10);
 
   const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
+    model: "claude-sonnet-5",
     max_tokens: 300,
     system: `Você extrai dados financeiros de mensagens de WhatsApp em português do Brasil.
 Responda SOMENTE com um JSON válido, sem markdown, sem texto extra, no formato:
