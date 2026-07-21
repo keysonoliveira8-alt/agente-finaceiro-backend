@@ -71,13 +71,18 @@ router.post("/api/ensure-user", express.json(), async (req, res) => {
     const email = authUser?.user?.email || null;
     const { data: novoUsuario, error: insertError } = await supabase
       .from("usuarios")
-      .insert({ id: userId, email, plano: "gratuito" })
+      .upsert({ id: userId, email, plano: "gratuito" }, { onConflict: "id", ignoreDuplicates: true })
       .select()
       .single();
     if (insertError) return res.status(500).json({ error: "Erro ao criar usuário" });
     usuario = novoUsuario;
-  }
 
+    // Se o upsert ignorou por já existir, busca de novo pra garantir que temos os dados
+    if (!usuario) {
+      const { data: usuarioExistente } = await supabase.from("usuarios").select("*").eq("id", userId).single();
+      usuario = usuarioExistente;
+    }
+  }
   res.json({ ok: true, plano: usuario.plano });
 });
 // ---------- 2. Portal do cliente (cancelar / trocar cartão) ----------
