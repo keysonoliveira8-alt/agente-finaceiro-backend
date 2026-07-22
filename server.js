@@ -27,7 +27,8 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN; // token da Meta Cloud API
 const PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN; // você escolhe essa string
-
+const { verificarVencimentos } = require('./notificacoes');
+app.get('/api/cron/verificar-vencimentos', verificarVencimentos);
 const CATEGORIAS_SAIDA = [
   "Alimentação", "Mercado", "Transporte", "Combustível", "Aluguel", "Energia",
   "Água", "Internet", "Cartão de crédito", "Empréstimos", "Assinaturas",
