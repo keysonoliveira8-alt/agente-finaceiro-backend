@@ -15,7 +15,7 @@ const cors = require("cors");
 const Anthropic = require("@anthropic-ai/sdk");
 const { createClient } = require("@supabase/supabase-js");
 const billingRouter = require("./billing");
-
+const { montarResumoFinanceiro } = require("./resumoFinanceiro");
 const app = express();
 app.use(cors({ origin: process.env.APP_URL || "*" }));
 app.use("/", billingRouter); // precisa vir antes do bodyParser.json() por causa do webhook do Stripe (body cru)
@@ -192,9 +192,29 @@ async function calcularSaldo(userId) {
 }
 
 async function responderConsulta(userId, pergunta) {
-  // Exemplo simples: hoje só tratamos "saldo". Dá pra expandir pra cada tipo de pergunta do briefing.
-  const saldo = await calcularSaldo(userId);
-  return `Seu saldo atual é R$${saldo.toFixed(2)}.`;
+  const resumo = await montarResumoFinanceiro(userId, supabase);
+
+  const systemPrompt = `Você é o Assistente do Agente Financeiro, um consultor financeiro pessoal direto, empático e prático, respondendo por WhatsApp/app em português do Brasil.
+Você tem acesso aos dados financeiros reais do usuário nesse mês:
+
+${resumo.textoResumo}
+
+Regras:
+- Se "Total de gastos fixos pendentes ultrapassa a renda do mês" for SIM, avise isso de forma clara, mostrando o quanto falta (pendente - entradas) e sugerindo prioridade de pagamento (vencidos primeiro).
+- Quando pedirem dicas de economia ou "o que posso cortar", use os gastos por categoria reais e aponte 2-3 categorias específicas com valores, priorizando lazer/assinaturas/gastos não essenciais antes de essenciais (moradia, saúde, transporte).
+- Sempre use os números reais do resumo acima, nunca invente valores.
+- Seja direto, curto e prático — é uma resposta de WhatsApp, não um relatório. Evite listas genéricas de dicas que não usem os dados do usuário.
+- Se a pergunta for fora do escopo financeiro, redirecione com gentileza.`;
+
+  const response = await anthropic.messages.create({
+    model: "claude-sonnet-4-6",
+    max_tokens: 500,
+    system: systemPrompt,
+    messages: [{ role: "user", content: pergunta }],
+  });
+
+  const textBlock = response.content.find((b) => b.type === "text");
+  return textBlock?.text ?? "Não consegui gerar uma resposta agora, tenta de novo.";
 }
 
 // ---------- 6. Enviar mensagem de volta pro WhatsApp ----------
