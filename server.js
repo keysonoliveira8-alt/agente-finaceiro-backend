@@ -117,8 +117,10 @@ Responda SOMENTE com um JSON válido, sem markdown, sem texto extra, no formato:
 Para lançamentos:
 {"tipo":"entrada"|"saida","valor":number,"categoria":string,"data":"YYYY-MM-DD","descricao":string}
 
-Para perguntas do usuário (ex: "quanto tenho de saldo?", "quanto gastei hoje?"):
+Para perguntas, pedidos de dica, ou qualquer coisa que não seja um lançamento de entrada/saída (ex: "quanto tenho de saldo?", "quanto gastei hoje?", "como posso economizar?", "qual conta posso cortar?", "minhas contas vão estourar meu salário?", "me dá uma dica financeira", "o que você acha dos meus gastos?"):
 {"tipo":"consulta","pergunta":string}
+
+IMPORTANTE: se a mensagem não citar um valor específico gasto ou recebido (número + descrição), ela SEMPRE é "consulta", nunca "desconhecido". Só use "desconhecido" se a mensagem for completamente incompreensível ou fora do contexto financeiro.
 
 Se não conseguir entender:
 {"tipo":"desconhecido"}
