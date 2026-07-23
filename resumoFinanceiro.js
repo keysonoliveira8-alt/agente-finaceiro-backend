@@ -13,7 +13,7 @@ async function montarResumoFinanceiro(userId, supabase) {
 
   const { data: saidas } = await supabase
     .from('saidas')
-    ..select('valor, categoria, observacao, data')
+    .select('valor, categoria, observacao, data')
     .eq('user_id', userId)
     .gte('data', inicioMes)
     .lte('data', fimMes);
