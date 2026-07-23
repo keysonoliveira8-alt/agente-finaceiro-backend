@@ -45,7 +45,7 @@ async function montarResumoFinanceiro(userId, supabase) {
   const totalPendente = pendentes.reduce((s, g) => s + g.valor, 0);
   const vencidos = pendentes.filter(g => g.dia_vencimento < diaHoje);
   const excedeSalario = totalPendente > totalEntradas;
-console.log("DEBUG resumo:", { totalEntradas, totalSaidas, qtdEntradas: (entradas||[]).length, qtdSaidas: (saidas||[]).length });
+console.log("DEBUG resumo:", { userId, totalEntradas, totalSaidas, qtdEntradas: (entradas||[]).length, qtdSaidas: (saidas||[]).length });
   return {
     textoResumo: `Entradas do mês: R$${totalEntradas.toFixed(2)}. Saídas registradas no mês: R$${totalSaidas.toFixed(2)}. Saldo: R$${saldo.toFixed(2)}.
 Gastos por categoria: ${gastosPorCategoria || 'nenhum'}.
